@@ -33,17 +33,10 @@ button { font: inherit; color: inherit; }
 #globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #globe.dragging { cursor: grabbing; }
 
-header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 14px;
-  padding: 12px 22px; background: linear-gradient(to bottom, rgba(5,11,8,.9), rgba(5,11,8,0)); pointer-events: none; }
-header.top > * { pointer-events: auto; }
-.brand { font: 400 22px var(--serif); color: var(--gold); text-decoration: none; }
 .draft { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); background: var(--gold);
   border-radius: 3px; padding: 2px 7px; font-weight: 700; }
-header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-header.top nav a { color: var(--ivory); text-decoration: none; opacity: .85; }
-header.top nav a:hover { color: var(--gold); opacity: 1; }
 
-.panel { position: fixed; z-index: 2; left: 22px; top: 64px; width: min(400px, calc(100vw - 44px));
+.panel { position: fixed; z-index: 2; left: 22px; top: calc(var(--site-head) + 16px); width: min(400px, calc(100vw - 44px));
   background: rgba(5,11,8,.78); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; backdrop-filter: blur(4px); }
 .kicker { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
 h1 { font: 400 clamp(26px, 3.2vw, 40px)/1.08 var(--serif); margin: 0 0 10px; }
@@ -61,7 +54,7 @@ h1 { font: 400 clamp(26px, 3.2vw, 40px)/1.08 var(--serif); margin: 0 0 10px; }
 .sw { width: 11px; height: 11px; border-radius: 2px; flex: none; border: 1px solid rgba(240,238,226,.35); }
 .legend li.off { opacity: .35; }
 
-.moment { position: fixed; z-index: 2; right: 22px; top: 64px; width: min(360px, calc(100vw - 44px));
+.moment { position: fixed; z-index: 2; right: 22px; top: calc(var(--site-head) + 16px); width: min(360px, calc(100vw - 44px));
   background: rgba(240,238,226,.95); color: var(--green); border-radius: 10px; padding: 14px 16px;
   box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: opacity .4s ease, transform .4s ease; }
 .moment.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
@@ -103,9 +96,7 @@ dialog p, dialog li { color: var(--sage); font-size: 14px; }
 dialog .close { float: right; }
 
 @media (max-width: 760px) {
-  header.top { padding: 10px 16px; }
-  header.top nav { gap: 12px; font-size: 11px; }
-  .panel { left: 16px; right: 16px; top: 52px; width: auto; padding: 10px 12px; }
+  .panel { left: 16px; right: 16px; top: calc(var(--site-head) + 8px); width: auto; padding: 10px 12px; }
   .panel h1, .panel .lede, .panel .kicker { display: none; }
   .date { font-size: 34px; }
   .share b { font-size: 26px; }
@@ -122,20 +113,12 @@ dialog .close { float: right; }
 }
 @media (max-width: 760px) and (max-height: 700px) { .legend { display: none; } }
 </style>
+<!--site-header-css-->
 </head>
 <body>
 <canvas id="globe" aria-label="Globe showing Africa's colonial borders on the chosen date" role="img"></canvas>
 
-<header class="top">
-  <a class="brand" href="./">Taswira</a>
-  <!--draft--><span class="draft">Draft</span><!--/draft-->
-  <nav aria-label="Site">
-    <a href="./">Home</a>
-    <a href="history.html">History</a>
-    <a href="borders.html" aria-current="page">Borders</a>
-    <a href="conflict.html">Conflict<span class="wide"> map</span></a>
-  </nav>
-</header>
+<!--site-header-->
 
 <section class="panel" aria-live="polite">
   <p class="kicker" id="kicker"></p>

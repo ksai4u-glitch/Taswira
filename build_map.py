@@ -17,6 +17,7 @@ import webbrowser
 from datetime import date
 from pathlib import Path
 
+import site_header
 from settings import API_VERSION, AREA_NAME, AREAS, BOUNDS, CANDIDATE_VERSIONS, FILE_STEM, HEAT_MAX, PERIOD
 from vendor import inline_vendor
 
@@ -96,6 +97,7 @@ def fill_template(mapped, unmapped):
     """Fill map_template.html with the events and settings; return the finished page as text."""
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
         page = f.read()
+    page = site_header.apply(page, "conflict")
     return inline_vendor(fill(page, {
         "__EVENTS_JSON__": to_js(pack(mapped)),
         "__UNMAPPED_JSON__": to_js(pack(unmapped)),

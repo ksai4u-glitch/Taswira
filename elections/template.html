@@ -34,17 +34,10 @@ button { font: inherit; color: inherit; }
   paint-order: stroke; stroke: rgba(5,11,8,.85); stroke-width: 3px; }
 @media (prefers-reduced-motion: reduce) { #map .state { transition: none; } }
 
-header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 14px;
-  padding: 12px 22px; background: linear-gradient(to bottom, rgba(5,11,8,.9), rgba(5,11,8,0)); pointer-events: none; }
-header.top > * { pointer-events: auto; }
-.brand { font: 400 22px var(--serif); color: var(--gold); text-decoration: none; }
 .draft { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); background: var(--gold);
   border-radius: 3px; padding: 2px 7px; font-weight: 700; }
-header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-header.top nav a { color: var(--ivory); text-decoration: none; opacity: .85; }
-header.top nav a:hover { color: var(--gold); opacity: 1; }
 
-.panel { position: fixed; z-index: 2; left: 22px; top: 64px; width: min(390px, calc(100vw - 44px)); max-height: calc(100vh - 150px); overflow: auto;
+.panel { position: fixed; z-index: 2; left: 22px; top: calc(var(--site-head) + 16px); width: min(390px, calc(100vw - 44px)); max-height: calc(100vh - 150px); overflow: auto;
   background: rgba(5,11,8,.8); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; backdrop-filter: blur(4px); }
 .kicker { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
 h1 { font: 400 clamp(26px, 3.2vw, 38px)/1.08 var(--serif); margin: 0 0 8px; }
@@ -68,7 +61,7 @@ table.cands td small { display: block; color: var(--sage); font-size: 11px; }
 .story p { margin: 0; color: var(--sage); font-size: 13px; }
 .note { font-size: 11px; color: var(--sage); margin: 8px 0 0; }
 
-.card { position: fixed; z-index: 2; right: 22px; top: 64px; width: min(330px, calc(100vw - 44px));
+.card { position: fixed; z-index: 2; right: 22px; top: calc(var(--site-head) + 16px); width: min(330px, calc(100vw - 44px));
   background: rgba(240,238,226,.96); color: var(--green); border-radius: 10px; padding: 14px 16px;
   box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: opacity .3s ease, transform .3s ease; }
 .card.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
@@ -111,16 +104,13 @@ dialog th:first-child, dialog td:first-child { text-align: left; }
 dialog caption { text-align: left; font: 400 18px var(--serif); color: var(--gold); padding: 14px 0 6px; }
 
 @media (max-width: 760px) {
-  header.top { padding: 10px 16px; }
-  .panel { left: 12px; right: 12px; top: 50px; width: auto; padding: 8px 12px; max-height: none; overflow: visible; }
+  .panel { left: 12px; right: 12px; top: calc(var(--site-head) + 6px); width: auto; padding: 8px 12px; max-height: none; overflow: visible; }
   .panel h1, .panel .lede, .panel .kicker, .panel .story, .panel table.cands th, .panel .note { display: none; }
   .year { font-size: 30px; display: inline-block; }
   .winner { display: inline-block; margin-left: 8px; font-size: 13px; }
   table.cands { font-size: 12px; }
   table.cands td small { display: none; }
   table.cands td:nth-child(4) { display: none; }
-  header.top { gap: 8px; }
-  header.top nav { gap: 9px; font-size: 10px; letter-spacing: .08em; }
   .card ol { font-size: 12px; }
   .card li { margin-bottom: 3px; }
   .card { left: 12px; right: 12px; width: auto; top: auto; bottom: 158px; padding: 10px 12px; }
@@ -130,20 +120,12 @@ dialog caption { text-align: left; font: 400 18px var(--serif); color: var(--gol
   .links { margin-left: 0; }
 }
 </style>
+<!--site-header-css-->
 </head>
 <body>
 <svg id="map" role="img" aria-label="Map of Nigeria's states coloured by the presidential election result"></svg>
 
-<header class="top">
-  <a class="brand" href="./">Taswira</a>
-  <!--draft--><span class="draft">Draft</span><!--/draft-->
-  <nav aria-label="Site">
-    <a href="./">Home</a>
-    <a href="history.html">History</a>
-    <a href="borders.html">Borders</a>
-    <a href="conflict.html">Conflict<span class="wide"> map</span></a>
-  </nav>
-</header>
+<!--site-header-->
 
 <section class="panel" aria-live="polite">
   <p class="kicker">Nigeria · presidential elections</p>

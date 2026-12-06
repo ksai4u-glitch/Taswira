@@ -48,16 +48,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-
 .shade { position: fixed; inset: 0 auto 0 0; width: 48vw; z-index: 0; pointer-events: none;
   background: linear-gradient(to right, rgba(5, 11, 8, .82) 0, rgba(5, 11, 8, .6) 60%, rgba(5, 11, 8, 0)); }
 
-header.top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 3;
-  display: flex; align-items: center; gap: 20px; padding: 16px 28px;
-  background: linear-gradient(to bottom, rgba(5, 11, 8, .85), rgba(5, 11, 8, 0));
-}
-.brand { font: 400 24px var(--serif); color: var(--gold); text-decoration: none; letter-spacing: .02em; }
-header.top nav { margin-left: auto; display: flex; gap: 22px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
-header.top nav a { color: var(--ivory); text-decoration: none; opacity: .85; }
-header.top nav a:hover { color: var(--gold); opacity: 1; }
-
 main { position: relative; z-index: 1; }
 .scene { min-height: 145vh; padding: 34vh 28px 0; display: flex; }
 .scene.hero { min-height: 100vh; padding-top: 0; align-items: center; }
@@ -109,6 +99,13 @@ h2 { font-size: clamp(32px, 4.2vw, 54px); }
 body[data-history="draft"] .history-ready, body[data-history="ready"] .history-draft { display: none; }
 body[data-borders="draft"] .borders-ready { display: none; }
 .cards.three { grid-template-columns: repeat(3, 1fr); }
+/* Three doors fit side by side only on a wide screen: two columns on a tablet (the third door
+   takes the full row), one on a phone. Before this, .cards.three beat the phone rule and the
+   home page was 507px wide on a 390px phone. */
+@media (max-width: 1000px) {
+  .cards.three { grid-template-columns: 1fr 1fr; }
+  .cards.three > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .doors .inner.wide { max-width: 1180px; }
 
 footer.sources { border-top: 1px solid var(--line); padding-top: 24px; font-size: 13px; color: var(--sage); }
@@ -120,10 +117,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 720px) {
-  header.top { padding: 12px 16px; gap: 12px; background: rgba(5, 11, 8, .94); border-bottom: 1px solid rgba(48, 75, 61, .6); }
   .shade { display: none; }
-  header.top nav { gap: 14px; font-size: 11px; letter-spacing: .08em; }
-  .brand { font-size: 21px; }
   /* On a phone the globe sits in the top half; the words come up from the bottom on a dark veil. */
   .scene { padding: 0 16px; min-height: 150vh; align-items: flex-end; }
   .scene .panel { align-self: auto; position: sticky; bottom: 0; margin-top: 62vh; margin-bottom: 8vh;
@@ -137,7 +131,8 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
   .scene:not(.hero) .kicker { margin-bottom: 8px; }
   .lede { font-size: 17px; }
   .doors { padding: 40vh 16px 32px; }
-  .cards { grid-template-columns: 1fr; }
+  .cards, .cards.three { grid-template-columns: 1fr; }
+  .cards.three > .card:last-child:nth-child(odd) { grid-column: auto; }
   .card { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -146,21 +141,13 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
   .cue::after { animation: none; }
 }
 </style>
+<!--site-header-css-->
 </head>
 <body data-history="__HISTORY_STATE__" data-borders="__BORDERS_STATE__">
 <canvas id="globe" aria-hidden="true"></canvas>
 <div class="shade" aria-hidden="true"></div>
 
-<header class="top">
-  <a class="brand" href="#top">Taswira</a>
-  <nav aria-label="Site">
-    <a class="history-ready" href="__HISTORY_URL__">History</a>
-    <a class="history-draft" href="#history">History</a>
-    <a class="borders-ready" href="__BORDERS_URL__">Borders</a>
-    <a href="__CONFLICT_URL__">Conflict map</a>
-    <a href="#sources">Sources</a>
-  </nav>
-</header>
+<!--site-header-->
 
 <main id="top">
   <section class="scene hero" data-cam="0" aria-labelledby="hero-title">

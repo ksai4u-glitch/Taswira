@@ -42,18 +42,26 @@ class FrontDoorTests(unittest.TestCase):
         self.assertIn('location.replace("conflict.html" + location.hash)', self.page)
         self.assertIn("country|group|year|month|layer|zones", self.page)
 
-    def test_every_map_links_home_and_to_the_others(self):
-        with open(bh.os.path.join(bh.HERE, "map_template.html"), encoding="utf-8") as f:
-            conflict = f.read()
-        with open(bh.os.path.join(bh.HERE, "history", "template.html"), encoding="utf-8") as f:
-            history = f.read()
-        with open(bh.os.path.join(bh.HERE, "borders", "template.html"), encoding="utf-8") as f:
-            borders = f.read()
-        self.assertIn('<a href="./">&larr; Taswira home</a><a href="history.html">History map</a>'
-                      '<a href="borders.html">Borders map</a>', conflict)
-        self.assertIn('<a href="./">Home</a><a href="borders.html">Borders map</a><a href="conflict.html">Conflict map</a>', history)
-        for link in ('href="./"', 'href="history.html"', 'href="conflict.html"'):
-            self.assertIn(link, borders)
+    def test_every_page_template_takes_the_shared_header(self):
+        # One header (site/header.html, put in by site_header.py) on every page: each template marks its place.
+        for path in ("home_template.html", "map_template.html", "history/template.html",
+                     "borders/template.html", "elections/template.html"):
+            with open(bh.os.path.join(bh.HERE, path), encoding="utf-8") as f:
+                template = f.read()
+            for marker in ("<!--site-header-css-->", "<!--site-header-->"):
+                self.assertEqual(template.count(marker), 1, f"{path} must hold {marker} once")
+        self.assertIn('class="site-head"', self.page)
+        self.assertIn('class="sh-brand" href="./" aria-current="page">Taswira</a>', self.page)
+        self.assertIn('href="#history">History</a>', self.page)        # history not live: the scroll's scene
+        self.assertIn('href="conflict.html"><b>Conflict</b>', self.page)
+        self.assertNotIn("<b>Borders</b>", self.page)                    # built with no borders page
+
+    def test_home_cards_fit_a_phone(self):
+        # .cards.three used to beat the phone rule, making the home page 507px wide at 390px.
+        with open(bh.TEMPLATE_PATH, encoding="utf-8") as f:
+            template = f.read()
+        phone = template[template.index("@media (max-width: 720px)"):]
+        self.assertIn(".cards, .cards.three { grid-template-columns: 1fr; }", phone)
 
     def test_borders_door_shows_only_when_the_borders_page_exists(self):
         ready = bh.build("history.html", "conflict.html", borders_url="borders.html")

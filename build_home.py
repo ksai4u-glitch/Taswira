@@ -26,6 +26,7 @@ import re
 import sys
 from datetime import date
 
+import site_header
 from build_map import fill, to_js
 from safe_files import write_text
 from settings import CANDIDATE_VERSIONS
@@ -267,7 +268,7 @@ def long_date(text):
     return f"{day.day} {day:%B %Y}"
 
 
-def build(history_url, conflict_url, map_page=None, borders_url=""):
+def build(history_url, conflict_url, map_page=None, borders_url="", base=""):
     land, lakes, rivers = load_background()
     nigeria = load_nigeria()
 
@@ -294,6 +295,10 @@ def build(history_url, conflict_url, map_page=None, borders_url=""):
 
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
         page = f.read()
+    # The shared header: History points at the scroll's history scene until history.html is live,
+    # and the Maps menu lists Borders only once it is live too.
+    maps = ["conflict"] + (["borders"] if borders_url else []) + sorted(site_header.live_maps() - {"conflict", "borders"})
+    page = site_header.apply(page, "home", base=base, maps=maps, history_href=history_url or "#history")
     number = lambda n: f"{n:,}"
     return fill(page, {
         "__GEO_JSON__": to_js(geo),
@@ -333,7 +338,7 @@ def write_home(output=SITE_HOME, preview=False, map_page=None, quiet=False):
     if preview:
         history_url = SITE_URL + "history.html" if os.path.exists(HISTORY_PAGE) else ""
         borders_url = SITE_URL + "borders.html" if os.path.exists(BORDERS_PAGE) else ""
-        page = build(history_url, SITE_URL + "conflict.html", map_page, borders_url)
+        page = build(history_url, SITE_URL + "conflict.html", map_page, borders_url, base=SITE_URL)
     else:
         borders_url = "borders.html" if os.path.exists(BORDERS_PAGE) else ""
         page = build("history.html" if os.path.exists(HISTORY_PAGE) else "", "conflict.html", map_page, borders_url)
