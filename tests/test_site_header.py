@@ -41,6 +41,25 @@ class SiteHeaderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sh.render("nowhere")
 
+    def test_zomo_greets_every_page_but_the_history_map(self):
+        page = "<head><!--site-header-css--></head><body><!--site-header--></body>"
+        for current in ("home", "conflict", "borders", "elections"):
+            built = sh.apply(page, current, maps=sh.MAP_KEYS)
+            self.assertEqual(built.count('id="zomo-guide"'), 1, current)
+            self.assertIn("data:image/webp;base64,", built)
+            self.assertIn("Hide Zomo", built)
+            self.assertNotIn("{{", built)
+        # The history map has its own Zomo, so the shared one stays away.
+        self.assertNotIn("zomo-guide", sh.apply(page, "history", maps=sh.MAP_KEYS))
+        self.assertNotIn("zomo-guide", sh.apply(page, "home", zomo=False, maps=sh.MAP_KEYS))
+
+    def test_zomo_is_solemn_and_still_on_the_conflict_map(self):
+        conflict = sh.GUIDES["conflict"]
+        self.assertEqual(conflict["pose"], "solemn")
+        self.assertFalse(conflict["bob"])
+        for g in sh.GUIDES.values():
+            self.assertTrue(sh.os.path.exists(sh.os.path.join(sh.HERE, "site", f"zomo-{g['pose']}.webp")))
+
 
 if __name__ == "__main__":
     unittest.main()

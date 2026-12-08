@@ -1,0 +1,96 @@
+<!--
+  Zomo, Taswira's fictional hare guide, on every page except the history map (which has its own).
+  site_header.py puts the CSS part with the header's CSS and the HTML part just after the header,
+  and fills the {{...}} slots for each page (see GUIDES in site_header.py).
+-->
+<!--part:css-->
+<style id="zomo-guide-css">
+  .zg { position: fixed; z-index: 1250; right: var(--zg-right, 20px); bottom: var(--zg-bottom, 20px);
+    display: flex; align-items: flex-end; gap: 6px; pointer-events: none;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #12271e;
+    opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1.2); }
+  .zg.zg-in { opacity: 1; transform: none; }
+  .zg.zg-in.zg-away { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition-property: opacity, transform, visibility; }
+  .zg[hidden] { display: none; }
+  .zg-hare { pointer-events: auto; width: var(--zg-size, 84px); height: calc(var(--zg-size, 84px) * 1.5); padding: 0; border: 0;
+    background: var(--zg-img) center bottom / contain no-repeat; cursor: pointer; flex: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); transform-origin: 50% 100%; }
+  .zg-hare:focus-visible { outline: 3px solid #d4b57a; outline-offset: 2px; border-radius: 8px; }
+  .zg.zg-bob .zg-hare { animation: zg-bob 3.2s ease-in-out infinite; }
+  @keyframes zg-bob { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-4px) rotate(-1.5deg); } 55% { transform: translateY(-4px) rotate(1deg); } }
+  .zg-bubble { pointer-events: auto; position: relative; order: -1; max-width: 250px; margin-bottom: calc(var(--zg-size, 84px) * .9);
+    padding: 11px 14px 10px; background: #f6ecd5; border: 1px solid #d4b57a; border-radius: 12px 12px 2px 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4); transition: opacity .35s ease, transform .35s ease; transform-origin: 100% 100%; }
+  .zg-bubble[hidden] { display: block; opacity: 0; transform: scale(.85); visibility: hidden; }
+  .zg-bubble::after { content: ""; position: absolute; right: -7px; bottom: 10px; width: 12px; height: 12px;
+    background: #f6ecd5; border: solid #d4b57a; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+  .zg-bubble b { font: 400 17px/1.2 Georgia, "Times New Roman", serif; display: block; margin-bottom: 3px; color: #7a5a1f; }
+  .zg-bubble p { margin: 0; }
+  .zg-bubble .zg-actions { display: flex; gap: 12px; margin-top: 8px; font-size: 12px; }
+  .zg-bubble button { font: inherit; color: #7a5a1f; background: none; border: 0; padding: 4px 0; min-height: 24px;
+    text-decoration: underline; cursor: pointer; }
+  @media (max-width: 720px) {
+    .zg { right: var(--zg-right-phone, 12px); bottom: var(--zg-bottom-phone, 12px); }
+    .zg-hare { width: calc(var(--zg-size, 84px) * .7); height: calc(var(--zg-size, 84px) * 1.05); }
+    .zg-bubble { max-width: 220px; font-size: 13px; margin-bottom: calc(var(--zg-size, 84px) * .6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zg, .zg-bubble { transition: none; }
+    .zg.zg-bob .zg-hare { animation: none; }
+  }
+  @media print { .zg { display: none; } }
+</style>
+<!--/part:css-->
+<!--part:html-->
+<aside class="zg" id="zomo-guide" aria-label="Zomo, Taswira’s fictional hare guide" hidden
+  style="--zg-img:url({{IMG}});{{PLACE}}">
+  <button class="zg-hare" type="button" id="zg-hare" aria-expanded="false" aria-controls="zg-bubble" aria-label="Zomo: show or hide a tip" title="Zomo: tap for a tip"></button>
+  <div class="zg-bubble" id="zg-bubble" hidden>
+    <b>{{HELLO}}</b>
+    <p>{{TIP}}</p>
+    <div class="zg-actions"><button type="button" id="zg-close">Got it</button><button type="button" id="zg-off">Hide Zomo</button></div>
+  </div>
+</aside>
+<script>
+(() => {
+  // Zomo comes up from the corner a moment after the page opens, says one thing, then steps back.
+  // Tap Zomo to hear it again; "Hide Zomo" keeps Zomo away on every page of this browser.
+  const KEY = "taswira-zomo", el = document.getElementById("zomo-guide");
+  let off = false;
+  try { off = localStorage.getItem(KEY) === "off"; } catch {}
+  if (off) return;
+  const hare = document.getElementById("zg-hare"), bubble = document.getElementById("zg-bubble");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let timer = 0;
+  const say = (open, stay) => {
+    bubble.hidden = !open; hare.setAttribute("aria-expanded", String(open));
+    clearTimeout(timer);
+    if (open && !stay) timer = setTimeout(() => say(false), {{SHOW_MS}});
+  };
+  hare.addEventListener("click", () => say(bubble.hidden, true));
+  document.getElementById("zg-close").addEventListener("click", () => { say(false); hare.focus(); });
+  document.getElementById("zg-off").addEventListener("click", () => {
+    try { localStorage.setItem(KEY, "off"); } catch {}
+    el.hidden = true;
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !bubble.hidden) say(false); });
+  // On a page that scrolls through a story (the home page), Zomo stays with the opening screen.
+  if ({{AWAY}}) {
+    const away = () => {
+      const gone = scrollY > innerHeight * 0.5;
+      el.classList.toggle("zg-away", gone);
+      if (gone && !bubble.hidden) say(false);
+    };
+    addEventListener("scroll", away, { passive: true });
+  }
+  setTimeout(() => {
+    el.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.classList.add("zg-in");
+      if ({{BOB}} && !calm) el.classList.add("zg-bob");
+      say(true);
+    }));
+  }, calm ? 0 : {{DELAY_MS}});
+})();
+</script>
+<!--/part:html-->
