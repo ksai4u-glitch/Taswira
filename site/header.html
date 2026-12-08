@@ -6,12 +6,19 @@
 -->
 <!--part:css-->
 <style id="site-head-css">
-  :root { --site-head: 48px; }
+  :root { --site-head: 48px; --knots: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="28" height="6" viewBox="0 0 28 6"%3E%3Crect width="28" height="6" fill="%2308120e"/%3E%3Cg fill="none" stroke-width="1.4" stroke-linejoin="round"%3E%3Cpath d="M0 3 4 .8 8 3 4 5.2Z" stroke="%23d4b57a"/%3E%3Cpath d="M8 3h6" stroke="%2388a88e"/%3E%3Cpath d="M14 3 18 .8 22 3 18 5.2Z" stroke="%23c8643c"/%3E%3Cpath d="M22 3h6" stroke="%2388a88e"/%3E%3C/g%3E%3Ccircle cx="4" cy="3" r=".9" fill="%23d4b57a"/%3E%3Ccircle cx="18" cy="3" r=".9" fill="%23c8643c"/%3E%3C/svg%3E'); }
   .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 1300; box-sizing: border-box;
     height: var(--site-head); display: flex; align-items: center; gap: 14px; padding: 0 22px;
     background: rgba(5, 11, 8, .94); border-bottom: 1px solid rgba(48, 75, 61, .75);
     color: #f0eee2; font: 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .site-head.inflow { position: relative; }
+  /* A thin band of Arewa-style knots (an original geometric study, not a historical flag) in
+     gold and terracotta along the header's lower edge, drifting very slowly. */
+  .site-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 6px; pointer-events: none;
+    background: var(--knots) repeat-x 0 0 / 28px 6px; opacity: .9; animation: sh-drift 60s linear infinite; }
+  @keyframes sh-drift { to { background-position: 280px 0; } }
+  @media (prefers-reduced-motion: reduce) { .site-head::after { animation: none; } }
+  @media print { .site-head::after { display: none; } }
   .site-head a { color: #f0eee2; text-decoration: none; }
   .site-head .sh-brand { font: 400 22px/1 Georgia, "Times New Roman", serif; color: #d4b57a; letter-spacing: .02em; }
   .site-head .sh-nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
