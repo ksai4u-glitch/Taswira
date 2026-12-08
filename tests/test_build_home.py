@@ -89,6 +89,54 @@ class FrontDoorTests(unittest.TestCase):
         self.assertNotIn("x-ucdp-access-token", self.page)
         self.assertNotIn("UCDP_TOKEN", self.page)
 
+    def test_replay_adds_up_to_the_published_toll(self):
+        # The hero's running total ends on the same number the page states.
+        stats = bh.summarise(self.mapped, self.unmapped)
+        replay = bh.replay(self.mapped, self.unmapped)
+        self.assertEqual(sum(replay["deaths"]), stats["deaths"])
+        self.assertEqual(len(replay["at"]), len(replay["deaths"]) + 1)
+        self.assertEqual(replay["at"][-1], len(replay["cell"]))
+        self.assertEqual(len(replay["cell"]), len(replay["dead"]))
+        # Every preliminary month is flagged, so the replay can label it.
+        first = (int(replay["start"][:4]), int(replay["start"][5:7]))
+        for e in self.mapped + self.unmapped:
+            if e["preliminary"]:
+                self.assertEqual(replay["prelim"][bh.month_index(e["date_start"], first)], 1)
+
+    def test_replay_flashes_point_at_the_right_lights(self):
+        # replay() indexes into lights(): both must list the cells in the same order.
+        lights = bh.lights(self.mapped)
+        cells = bh.light_cells(self.mapped)
+        self.assertEqual(len(cells), len(lights) // 5)
+        counts, deaths = {}, {}
+        for e in self.mapped:
+            counts[bh.cell_of(e)] = counts.get(bh.cell_of(e), 0) + 1
+            deaths[bh.cell_of(e)] = deaths.get(bh.cell_of(e), 0) + (e["deaths_best"] or 0)
+        for i, cell in enumerate(cells):
+            self.assertEqual((lights[5 * i + 2], lights[5 * i + 3]), (counts[cell], deaths[cell]))
+            # The light sits at its events' mean position, inside (or, rounded, on the edge of) its cell.
+            lat, lon = lights[5 * i] / 100, lights[5 * i + 1] / 100
+            self.assertLessEqual(abs(lat // bh.EVENT_CELL - cell[0]), 1)
+            self.assertLessEqual(abs(lon // bh.EVENT_CELL - cell[1]), 1)
+
+    def test_the_replay_can_be_paused_and_is_never_called_live(self):
+        self.assertIn('id="rp-toggle" aria-pressed="false">Pause</button>', self.page)
+        self.assertIn("Not a live feed", self.page)
+        self.assertIn("not a live feed", self.page)       # the phone's short line
+        self.assertNotRegex(self.page, r"(?i)live (data|updates|replay)")
+        self.assertIn("prefers-reduced-motion", self.page)
+
+    def test_doors_preview_every_history_chapter_and_border_moment(self):
+        peek = bh.peek_data()
+        titles = [c["title"] for c in peek["history"]]
+        self.assertEqual(titles[0], "Deep time")
+        self.assertIn("The Civil War", titles)
+        self.assertNotIn("Map key", titles)
+        self.assertEqual(peek["borders"]["moments"][0], {"when": "1886", "title": "The table is set"})
+        self.assertEqual(len(peek["borders"]["colours"]), 7)
+        for name in ("history", "borders", "conflict"):
+            self.assertIn(f'data-peek="{name}"', self.page)
+
 
 if __name__ == "__main__":
     unittest.main()

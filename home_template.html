@@ -116,6 +116,70 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---- The living front page ---------------------------------------------------------------- */
+/* The headline rises word by word, and the last words glow gold. */
+h1 em { font-style: italic; color: var(--gold); text-shadow: 0 0 28px rgba(212, 181, 122, .35); }
+.words .w { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(6px);
+  animation: rise .9s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 75ms + 150ms); }
+@keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+.hero .kicker, .hero .lede, .hero .choices, .hero .cue { opacity: 0; animation: fade 1s ease forwards; }
+.hero .kicker { animation-delay: .05s; }
+.hero .lede { animation-delay: .9s; }
+.hero .choices { animation-delay: 1.15s; }
+.hero .cue { animation-delay: 1.5s; }
+@keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.btn { transition: background .2s, color .2s, transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212, 181, 122, .18); }
+.btn.gold { position: relative; overflow: hidden; }
+.btn.gold::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  animation: sheen 5s ease-in-out 2.4s infinite; }
+@keyframes sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* The replay: the globe plays every month of the UCDP record, with the month and the toll. */
+.replay { position: absolute; right: 28px; bottom: 26px; width: 330px; padding: 14px 16px 12px;
+  background: rgba(5, 11, 8, .72); border: 1px solid rgba(212, 181, 122, .35); border-radius: 10px;
+  backdrop-filter: blur(6px); font-size: 13px; color: var(--sage); opacity: 0; animation: fade 1s ease 1.8s forwards; }
+.hero { position: relative; }
+.rp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.rp-top button { font: 600 12px var(--sans); letter-spacing: .04em; text-transform: none; color: var(--ivory);
+  background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; cursor: pointer; min-height: 30px; }
+.rp-top button:hover { border-color: var(--gold); color: var(--gold); }
+.replay p { margin: 0; }
+.rp-month { font: 400 30px/1.15 var(--serif); color: var(--ivory); margin: 8px 0 2px !important; }
+.rp-dead b { font: 400 22px var(--serif); color: #f3c98b; font-variant-numeric: tabular-nums; }
+.rp-prelim { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px dashed var(--ivory);
+  border-radius: 10px; font-size: 11px; color: var(--ivory); }
+.rp-prelim[hidden] { display: none; }
+.rp-bar { position: relative; height: 4px; margin: 12px 0 18px; background: var(--line); border-radius: 2px; }
+.rp-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--gold), #f3c98b); border-radius: 2px; }
+.rp-bar span b { position: absolute; top: 8px; transform: translateX(-50%); font: 400 10px var(--sans); color: #8fa596; }
+.rp-bar span b::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 4px; background: #8fa596; }
+.rp-total { font-size: 12px; line-height: 1.45; }
+.rp-phone { display: none; font-size: 11px; }
+
+/* The doors: a moving preview at the top of each card. */
+.card { transition: transform .3s ease, border-color .3s, box-shadow .3s; }
+.card:hover { transform: translateY(-4px); border-color: rgba(212, 181, 122, .6); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.peek { position: relative; height: 128px; margin: -28px -28px 22px; border-radius: 10px 10px 0 0; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 0%, #1d3a2c, #08120e 70%); border-bottom: 1px solid var(--line); }
+.peek canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.peek-label { position: absolute; left: 18px; top: 14px; font: 400 22px var(--serif); color: var(--ivory); }
+.peek-label small { display: block; font: 12px var(--sans); color: var(--sage); }
+.ticker .item { position: absolute; left: 22px; right: 22px; top: 50%; transform: translateY(-35%); opacity: 0;
+  transition: opacity .6s ease, transform .6s ease; }
+.ticker .item.on { opacity: 1; transform: translateY(-50%); }
+.ticker .item.off { opacity: 0; transform: translateY(-70%); }
+.ticker .when { font: 400 28px/1.1 var(--serif); color: var(--gold); display: block; }
+.ticker .what { font-size: 15px; color: var(--ivory); display: block; margin-top: 4px; }
+.ticker .stripe { position: absolute; left: 0; right: 0; bottom: -14px; height: 5px; display: flex; border-radius: 3px; overflow: hidden; }
+.ticker .stripe i { flex: 1; transform-origin: left; animation: grow 1.2s ease both; }
+.ticker .dots { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 4px; }
+.ticker .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); transition: background .3s; }
+.ticker .dots i.on { background: var(--gold); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+
 @media (max-width: 720px) {
   .shade { display: none; }
   /* On a phone the globe sits in the top half; the words come up from the bottom on a dark veil. */
@@ -134,11 +198,23 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
   .cards, .cards.three { grid-template-columns: 1fr; }
   .cards.three > .card:last-child:nth-child(odd) { grid-column: auto; }
   .card { padding: 22px; }
+  .peek { margin: -22px -22px 18px; }
+  /* On a phone the replay sits on the globe's lower edge, above the words. */
+  .replay { left: 16px; right: 16px; width: auto; top: calc(var(--site-head, 44px) + 8px); bottom: auto;
+    padding: 9px 12px 8px; background: rgba(5, 11, 8, .62); }
+  .rp-month { font-size: 20px; margin: 4px 0 0 !important; }
+  .rp-dead b { font-size: 17px; }
+  .rp-bar { margin: 8px 0 4px; }
+  .rp-bar span, .rp-total { display: none; }
+  .rp-phone { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .cue::after { animation: none; }
+  .words .w, .hero .kicker, .hero .lede, .hero .choices, .hero .cue, .replay { animation: none; opacity: 1; transform: none; filter: none; }
+  .btn.gold::after, .ticker .stripe i { animation: none; }
+  .card, .btn, .ticker .item { transition: none; }
 }
 </style>
 <!--site-header-css-->
@@ -153,7 +229,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
   <section class="scene hero" data-cam="0" aria-labelledby="hero-title">
     <div class="panel">
       <p class="kicker">Taswira · Hausa for “map”</p>
-      <h1 id="hero-title">Where Africa’s story happened, and is still happening.</h1>
+      <h1 id="hero-title" class="words">Where Africa’s story happened, and <em>is still happening.</em></h1>
       <p class="lede">An animated history of the land that became Nigeria, and a sourced map of organised
         violence across Africa since __FIRST_YEAR__.</p>
       <div class="choices">
@@ -163,6 +239,19 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
       </div>
       <a class="cue" href="#continent">Or scroll to begin</a>
     </div>
+    <aside class="replay" id="replay" aria-labelledby="rp-title">
+      <div class="rp-top">
+        <span id="rp-title">Replaying the UCDP record</span>
+        <button type="button" id="rp-toggle" aria-pressed="false">Pause</button>
+      </div>
+      <p class="rp-month" id="rp-month">__FIRST_YEAR__ to __LAST_DATE__</p>
+      <p class="rp-dead"><b id="rp-dead">__DEATHS__</b> <span id="rp-dead-label">people killed across Africa</span>
+        <span class="rp-prelim" id="rp-prelim" hidden>preliminary</span></p>
+      <div class="rp-bar" aria-hidden="true"><i id="rp-fill"></i><span id="rp-ticks"></span></div>
+      <p class="rp-total"><span id="rp-total-label">UCDP best estimate, every month since __FIRST_YEAR__.</span>
+        Each flash is a place where people were killed that month. Not a live feed.</p>
+      <p class="rp-phone">UCDP best estimate · not a live feed</p>
+    </aside>
   </section>
 
   <section class="scene" id="continent" data-cam="1" aria-labelledby="continent-title">
@@ -222,6 +311,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
     <h2 id="doors-title">Choose where to go.</h2>
     <div class="cards three">
       <article class="card">
+        <div class="peek ticker" data-peek="history" aria-hidden="true"></div>
         <p class="span">From deep time to 1996</p>
         <h3>The history map</h3>
         <p>An animated journey from the age of the continents, through the Nigerian Civil War, to the
@@ -231,6 +321,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
         <span class="pending history-draft">Draft in review · coming soon</span>
       </article>
       <article class="card borders-ready">
+        <div class="peek ticker" data-peek="borders" aria-hidden="true"></div>
         <p class="span">Africa, 1886 to 1960</p>
         <h3>Who drew Africa’s borders?</h3>
         <p>Watch Europe carve up Africa on a globe: 30% of the land claimed in 1886, 92% by 1914. Then the
@@ -238,6 +329,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
         <a class="go" href="__BORDERS_URL__">See the borders</a>
       </article>
       <article class="card">
+        <div class="peek" data-peek="conflict" aria-hidden="true"><canvas></canvas><span class="peek-label"></span></div>
         <p class="span">Africa, __FIRST_YEAR__ to __LAST_DATE__</p>
         <h3>The conflict map</h3>
         <p>Every UCDP event of organised violence, by year and month. Filter by country, type of violence
@@ -268,6 +360,7 @@ footer.sources p { margin: 0 0 10px; max-width: 820px; }
 </section>
 
 <script type="application/json" id="geo-data">__GEO_JSON__</script>
+<script type="application/json" id="peek-data">__PEEK_JSON__</script>
 <script>
 "use strict";
 // ---- Data -------------------------------------------------------------------------------------
@@ -303,7 +396,7 @@ const LABELS = {
 
 // ---- Camera keyframes, one per section (data-cam). z = globe radius in units of the screen. ----
 const KEYS = [
-  { lon: 20, lat: 6, z: 0.82, africa: 0.25, rivers: 0, nga: 0, cities: 0, lights: 0 },
+  { lon: 20, lat: 6, z: 0.82, africa: 0.7, rivers: 0, nga: 0, cities: 0, lights: 0 },
   { lon: 17, lat: 2, z: 1.08, africa: 1, rivers: 0, nga: 0, cities: 0, lights: 0 },
   { lon: 4, lat: 11.5, z: 3.4, africa: 1, rivers: 1, nga: 0, cities: 0, lights: 0 },
   { lon: 8.6, lat: 9.1, z: 7.4, africa: 1, rivers: 0.55, nga: 1, cities: 1, lights: 0 },
@@ -352,6 +445,81 @@ glow.width = glow.height = 64;
   grad.addColorStop(0.6, "rgba(200, 95, 45, .22)");
   grad.addColorStop(1, "rgba(200, 95, 45, 0)");
   g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+}
+// Preliminary months flash in pale ivory, as the conflict map draws preliminary data apart.
+const paleGlow = document.createElement("canvas");
+paleGlow.width = paleGlow.height = 64;
+{
+  const g = paleGlow.getContext("2d"), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(250, 248, 236, 1)");
+  grad.addColorStop(0.3, "rgba(220, 225, 210, .6)");
+  grad.addColorStop(1, "rgba(200, 210, 200, 0)");
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+}
+
+// ---- The replay: every month of the UCDP record flashes on the globe in turn ------------------
+const RP = GEO.replay;
+const MONTHS = RP.deaths.length;
+const MONTH_MS = 420, HOLD_MS = 2600;
+const heat = new Float32Array(LIGHTS.length), pale = new Float32Array(LIGHTS.length);
+const rings = [];
+const rp = { month: -1, clock: 0, total: 0, paused: false, running: false };
+const monthName = m => {
+  const y = +RP.start.slice(0, 4), m0 = +RP.start.slice(5, 7) - 1 + m;
+  return new Date(Date.UTC(y + Math.floor(m0 / 12), m0 % 12, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+};
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const ui = id => document.getElementById(id);
+{
+  // Year ticks under the replay's progress bar.
+  const y0 = +RP.start.slice(0, 4), m0 = +RP.start.slice(5, 7) - 1;
+  let html = "";
+  for (let y = y0 + (m0 ? 1 : 0); (y - y0) * 12 - m0 < MONTHS; y++) {
+    if (y % 2) continue;
+    html += `<b style="left:${(((y - y0) * 12 - m0) / MONTHS * 100).toFixed(2)}%">${y}</b>`;
+  }
+  ui("rp-ticks").innerHTML = html;
+}
+function enterMonth(m) {
+  rp.month = m;
+  const prelim = !!RP.prelim[m];
+  for (let k = RP.at[m]; k < RP.at[m + 1]; k++) {
+    const i = RP.cell[k], d = RP.dead[k], kick = 0.35 + 0.42 * Math.log10(1 + d);
+    if (prelim) pale[i] += kick; else heat[i] += kick;
+    if (d >= 40) rings.push({ i, born: rp.clock, size: Math.log10(1 + d), prelim });
+  }
+  rp.total += RP.deaths[m];
+  ui("rp-month").textContent = monthName(m);
+  ui("rp-dead").textContent = fmt(RP.deaths[m]);
+  ui("rp-dead-label").textContent = "people killed this month across Africa";
+  ui("rp-prelim").hidden = !prelim;
+  ui("rp-fill").style.width = ((m + 1) / MONTHS * 100).toFixed(2) + "%";
+  ui("rp-total-label").textContent = `${fmt(rp.total)} since ${monthName(0)} (UCDP best estimate).`;
+}
+function stepReplay(dt) {
+  rp.clock += dt;
+  const decay = Math.exp(-dt / 1500);
+  for (let i = 0; i < heat.length; i++) { heat[i] *= decay; pale[i] *= decay; }
+  const due = Math.floor(rp.clock / MONTH_MS);
+  if (due >= MONTHS + HOLD_MS / MONTH_MS) {             // the end: hold, then start again
+    rp.clock = 0; rp.total = 0; rp.month = -1; heat.fill(0); pale.fill(0); rings.length = 0;
+    return;
+  }
+  while (rp.month < Math.min(due, MONTHS - 1)) enterMonth(rp.month + 1);
+  while (rings.length && rp.clock - rings[0].born > 1400) rings.shift();
+}
+const toggle = ui("rp-toggle");
+toggle.addEventListener("click", () => {
+  rp.paused = !rp.paused;
+  toggle.textContent = rp.paused ? "Play" : "Pause";
+  toggle.setAttribute("aria-pressed", String(rp.paused));
+});
+if (reduceMotion.matches) {
+  // No replay: the hero shows every light at once, and the panel keeps the whole period's toll.
+  KEYS[0].lights = 1;
+  toggle.hidden = true;
+  ui("rp-title").textContent = "The UCDP record";
+  ui("rp-fill").style.width = "100%";
 }
 
 function draw(cam, spin) {
@@ -475,6 +643,35 @@ function draw(cam, spin) {
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
+
+  // The replay: lights flare as their month comes round, then cool to embers.
+  const replayW = cam.from === 0 ? 1 - smooth(0, 0.6, cam.f) : 0;
+  if (rp.running && replayW > 0.01) {
+    ctx.globalCompositeOperation = "lighter";
+    const scale = DPR * clamp(cam.z, 0.8, 1.6) * (mobile ? 0.75 : 1);
+    for (let i = 0; i < LIGHTS.length; i++) {
+      const h = heat[i], q = pale[i];
+      if (h < 0.03 && q < 0.03) continue;
+      const L = LIGHTS[i];
+      if (!project(Math.sin(L.lat), Math.cos(L.lat), L.lon, p)) continue;
+      for (const [v, sprite] of [[h, glow], [q, paleGlow]]) {
+        if (v < 0.03) continue;
+        const size = (4 + 9 * Math.min(v, 2.6)) * scale;
+        ctx.globalAlpha = Math.min(1, v) * 0.85 * p[2] * replayW;
+        ctx.drawImage(sprite, p[0] - size / 2, p[1] - size / 2, size, size);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    // The deadliest places of the month send out a ring.
+    for (const r of rings) {
+      const L = LIGHTS[r.i];
+      if (!project(Math.sin(L.lat), Math.cos(L.lat), L.lon, p)) continue;
+      const t = (rp.clock - r.born) / 1400;
+      ctx.strokeStyle = r.prelim ? `rgba(240, 238, 226, ${(1 - t) * 0.7 * replayW})` : `rgba(243, 201, 139, ${(1 - t) * 0.8 * replayW})`;
+      ctx.lineWidth = 1.4 * DPR;
+      ctx.beginPath(); ctx.arc(p[0], p[1], (4 + t * 16 * r.size) * scale, 0, 7); ctx.stroke();
+    }
+  }
 }
 
 function label(list, alpha, style, project, p, marker) {
@@ -510,10 +707,12 @@ function frame(now) {
   const dt = Math.min(now - prev, 100); prev = now;
   const cam = cameraAt(scrollY);
   const spinning = !reduceMotion.matches && cam.from === 0 && cam.f < 1 && !document.hidden;
-  if (spinning) spin = (spin + dt * 0.004) % 360;
-  // The spin unwinds as the reader scrolls on, so the globe turns to face Africa.
-  const offset = (((spin + 180) % 360) - 180) * (cam.from === 0 ? 1 - cam.f : 0);
-  const key = scrollY + "|" + offset.toFixed(2);
+  if (spinning) spin += dt;
+  // The globe sways gently around Africa, so the replay stays in view; it settles as the reader scrolls on.
+  const offset = 16 * Math.sin(spin / 9000) * (cam.from === 0 ? 1 - cam.f : 0);
+  rp.running = spinning && cam.f < 0.6;
+  if (rp.running && !rp.paused) stepReplay(dt);
+  const key = scrollY + "|" + offset.toFixed(2) + "|" + rp.clock;
   if (dirty || key !== last) { draw(cam, offset); last = key; dirty = false; fadeCards(); }
   requestAnimationFrame(frame);
 }
@@ -529,6 +728,131 @@ if ("IntersectionObserver" in window && !reduceMotion.matches) {
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 } else {
   document.querySelectorAll(".reveal").forEach(el => el.classList.add("shown"));
+}
+
+// ---- The headline rises word by word (screen readers still read it as one heading). ----------
+for (const h of document.querySelectorAll(".words")) {
+  h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
+  let i = 0;
+  const wrap = node => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const part of child.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(part); continue; }
+          const w = document.createElement("span");
+          w.className = "w"; w.style.setProperty("--i", i++); w.textContent = part;
+          w.setAttribute("aria-hidden", "true");
+          frag.append(w);
+        }
+        child.replaceWith(frag);
+      } else wrap(child);
+    }
+  };
+  wrap(h);
+}
+
+// ---- Numbers count up when they come into view. -----------------------------------------------
+function countUp(el) {
+  const target = +el.textContent.replace(/[^0-9]/g, ""), text = el.textContent, start = performance.now();
+  const tick = now => {
+    const t = Math.min(1, (now - start) / 1600), e = 1 - Math.pow(1 - t, 3);
+    el.textContent = t < 1 ? fmt(target * e) : text;
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ---- The doors: each card plays a short preview of its map while it is on screen. ------------
+const PEEK = JSON.parse(document.getElementById("peek-data").textContent);
+const peeks = [];
+function ticker(el, items, render, every) {
+  el.innerHTML = items.map(render).join("") +
+    `<span class="dots">${items.map(() => "<i></i>").join("")}</span>`;
+  const rows = [...el.querySelectorAll(".item")], dots = [...el.querySelectorAll(".dots i")];
+  let at = -1;
+  const show = n => {
+    if (at >= 0) { rows[at].classList.remove("on"); rows[at].classList.add("off"); dots[at].classList.remove("on"); }
+    const prev = at; at = n % rows.length;
+    if (prev >= 0) setTimeout(() => rows[prev].classList.remove("off"), 650);
+    rows[at].classList.add("on"); dots[at].classList.add("on");
+    // Restart the stripe's grow animation on each new item.
+    for (const s of rows[at].querySelectorAll(".stripe i")) { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }
+  };
+  show(0);
+  let since = 0;
+  return dt => { since += dt; if (since > every) { since = 0; show(at + 1); } };
+}
+const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const historyEl = document.querySelector('[data-peek="history"]');
+if (historyEl) peeks.push({ el: historyEl, tick: ticker(historyEl, PEEK.history,
+  c => `<span class="item"><span class="when">${esc(c.period)}</span><span class="what">${esc(c.title)}</span></span>`, 2600) });
+const bordersEl = document.querySelector('[data-peek="borders"]');
+if (bordersEl) peeks.push({ el: bordersEl, tick: ticker(bordersEl, PEEK.borders.moments,
+  m => `<span class="item"><span class="when">${esc(m.when)}</span><span class="what">${esc(m.title)}</span>` +
+       `<span class="stripe">${PEEK.borders.colours.map((c, i) => `<i style="background:${c};animation-delay:${i * 80}ms"></i>`).join("")}</span></span>`, 2600) });
+
+// The conflict door: the monthly toll draws itself as a line, the preliminary months dashed.
+const conflictEl = document.querySelector('[data-peek="conflict"]');
+if (conflictEl) {
+  const cv = conflictEl.querySelector("canvas"), c2 = cv.getContext("2d"), lab = conflictEl.querySelector(".peek-label");
+  const top = Math.max(...RP.deaths);
+  let t = 0;
+  const paint = () => {
+    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    c2.setTransform(d, 0, 0, d, 0, 0); c2.clearRect(0, 0, w, h);
+    const shown = Math.min(MONTHS, Math.floor(t / 70) + 1);
+    // Square-root scale, so the few worst months do not flatten all the others.
+    const x = m => 18 + (w - 36) * m / (MONTHS - 1), y = v => h - 12 - (h - 64) * Math.sqrt(v / top);
+    const fill = c2.createLinearGradient(0, 40, 0, h);
+    fill.addColorStop(0, "rgba(240, 170, 90, .35)"); fill.addColorStop(1, "rgba(240, 170, 90, 0)");
+    c2.beginPath(); c2.moveTo(x(0), h - 14);
+    for (let m = 0; m < shown; m++) c2.lineTo(x(m), y(RP.deaths[m]));
+    c2.lineTo(x(shown - 1), h - 14); c2.closePath(); c2.fillStyle = fill; c2.fill();
+    c2.lineWidth = 1.6; c2.lineJoin = "round";
+    // Preliminary months come last: the line turns dashed and ivory where they start.
+    const cut = RP.prelim.indexOf(1) < 0 ? MONTHS : RP.prelim.indexOf(1);
+    const line = (from, to, dash, colour) => {
+      if (to <= from) return;
+      c2.beginPath(); c2.setLineDash(dash); c2.strokeStyle = colour;
+      for (let m = from; m < to; m++) (m === from ? c2.moveTo : c2.lineTo).call(c2, x(m), y(RP.deaths[m]));
+      c2.stroke();
+    };
+    line(0, Math.min(shown, cut), [], "#f3c98b");
+    line(Math.max(cut - 1, 0), shown, [3, 3], "#f0eee2");
+    c2.setLineDash([]);
+    const m = shown - 1;
+    c2.fillStyle = "#fff3dc"; c2.beginPath(); c2.arc(x(m), y(RP.deaths[m]), 3.5, 0, 7); c2.fill();
+    lab.innerHTML = `${esc(monthName(m))}<small>${fmt(RP.deaths[m])} people killed${RP.prelim[m] ? " · preliminary" : ""}</small>`;
+  };
+  peeks.push({ el: conflictEl, tick: dt => { t += dt; if (t > MONTHS * 70 + 2600) t = 0; paint(); }, paint });
+}
+
+const visible = new Set();
+if ("IntersectionObserver" in window) {
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target);
+  }));
+  peeks.forEach(p => seen.observe(p.el));
+  const counters = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { counters.unobserve(e.target); if (!reduceMotion.matches) countUp(e.target); }
+  }), { threshold: 0.6 });
+  document.querySelectorAll(".stats .figure").forEach(el => counters.observe(el));
+}
+if (reduceMotion.matches) {
+  // Still previews: the first item of each ticker, and the whole conflict line.
+  const c = peeks.find(p => p.paint);
+  if (c) { c.tick(MONTHS * 70); }
+} else {
+  let before = performance.now();
+  const loop = now => {
+    const dt = Math.min(now - before, 100); before = now;
+    if (!document.hidden) for (const p of peeks) if (visible.has(p.el)) p.tick(dt);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }
 </script>
 </body>
