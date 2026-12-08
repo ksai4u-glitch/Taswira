@@ -3506,7 +3506,25 @@ function readLink() {
 }
 addEventListener("hashchange", readLink);
 applyEffects();
+// A plain visit (no #chapter=... link) starts playing the first scene by itself, so the map is
+// moving before the visitor has to find Play. Not for a link, a device set to less motion, a
+// background tab until it is shown, or a visitor who has already clicked or pressed a key.
+const openedPlain = location.hash.length <= 1;
+let touchedEarly = false;
+// A page driven by a script (the video capture, the browser tests) keeps the state it is given.
+for (const [name, fn] of Object.entries(window.taswira)) if (typeof fn === "function")
+  window.taswira[name] = function (...args) { touchedEarly = true; return fn.apply(this, args); };
+for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, () => { touchedEarly = true; }, { capture: true, once: true });
 readLink();
+function openingPlay() {
+  if (document.hidden) return;
+  document.removeEventListener("visibilitychange", openingPlay);
+  setTimeout(() => {
+    if (openedPlain && !touchedEarly && !lessMotion.matches && !state.playing && captureClock === null) setPlaying(true);
+  }, 1500);
+}
+document.addEventListener("visibilitychange", openingPlay);
+openingPlay();
 </script>
 </body>
 </html>
