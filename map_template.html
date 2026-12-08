@@ -1715,6 +1715,58 @@ document.getElementById("copy-link").addEventListener("click", async e => {
 
 readLink();
 fitPeek();   // now the numbers are in
+
+// ---- The opening: a plain visit plays every month from the first year to today at 4x, -------
+// then settles back on the whole period. A shared link (#country=..., #year=...) opens its own
+// view instead, and so does a device set to less motion. Any click or key outside the map and its
+// play box ends the opening at once, so the visitor is never fighting it.
+const intro = { on: false, touched: false };
+// A visitor who has already clicked or pressed a key before the opening is due keeps their view.
+const touchedEarly = () => { intro.touched = true; };
+document.addEventListener("pointerdown", touchedEarly, true);
+document.addEventListener("keydown", touchedEarly, true);
+function endIntro(keepPlaying) {
+  if (!intro.on) return;
+  intro.on = false;
+  document.removeEventListener("pointerdown", onIntroInput, true);
+  document.removeEventListener("keydown", onIntroInput, true);
+  anim.speed = 1;
+  if (keepPlaying) { setPlayLabels(); const b = document.querySelector(".pb-speed"); if (b) b.innerHTML = "1&times;"; return; }
+  stopPlay(); selectYear(null);   // back to the whole period
+}
+function onIntroInput(e) {
+  // Pausing, scrubbing or changing speed in the play box takes over the opening as a normal play.
+  if (e.target.closest && e.target.closest(".play-box")) return endIntro(true);
+  if (e.target.closest && e.target.closest("#map") && e.type === "pointerdown") return;   // panning and zooming are fine
+  if (e.key === " ") return endIntro(true);   // Space pauses, as it always does
+  endIntro(false);
+}
+function startIntro() {
+  document.removeEventListener("pointerdown", touchedEarly, true);
+  document.removeEventListener("keydown", touchedEarly, true);
+  if (intro.touched || location.hash.length > 1 || lessMotion.matches || anim.on) return;
+  intro.on = true;
+  anim.speed = 4;
+  document.addEventListener("pointerdown", onIntroInput, true);
+  document.addEventListener("keydown", onIntroInput, true);
+  startPlay();
+  const b = document.querySelector(".pb-speed"); if (b) b.innerHTML = "4&times;";
+  // When the last month has played, hold it a moment, then go back to the whole period.
+  const watch = () => {
+    if (!intro.on) return;
+    if (!anim.playing) { if (anim.cursor >= anim.to - 0.02) setTimeout(() => endIntro(false), 1800); else endIntro(true); return; }
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+}
+// Start once the page is on screen (a tab opened in the background waits until it is shown).
+const introWhenVisible = () => {
+  if (document.hidden) return;
+  document.removeEventListener("visibilitychange", introWhenVisible);
+  setTimeout(startIntro, 700);
+};
+document.addEventListener("visibilitychange", introWhenVisible);
+introWhenVisible();
 </script>
 </body>
 </html>
