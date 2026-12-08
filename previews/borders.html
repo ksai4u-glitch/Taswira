@@ -156,6 +156,7 @@ dialog .close { float: right; }
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #12271e;
     opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1.2); }
   .zg.zg-in { opacity: 1; transform: none; }
+  .zg.zg-in.zg-away { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition-property: opacity, transform, visibility; }
   .zg[hidden] { display: none; }
   .zg-hare { pointer-events: auto; width: var(--zg-size, 84px); height: calc(var(--zg-size, 84px) * 1.5); padding: 0; border: 0;
     background: var(--zg-img) center bottom / contain no-repeat; cursor: pointer; flex: none;
@@ -248,6 +249,15 @@ dialog .close { float: right; }
     el.hidden = true;
   });
   addEventListener("keydown", e => { if (e.key === "Escape" && !bubble.hidden) say(false); });
+  // On a page that scrolls through a story (the home page), Zomo stays with the opening screen.
+  if (false) {
+    const away = () => {
+      const gone = scrollY > innerHeight * 0.5;
+      el.classList.toggle("zg-away", gone);
+      if (gone && !bubble.hidden) say(false);
+    };
+    addEventListener("scroll", away, { passive: true });
+  }
   setTimeout(() => {
     el.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => {

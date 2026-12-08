@@ -33,9 +33,10 @@ PAGES = ("home", "history") + MAP_KEYS
 # Zomo, the hare guide, on every page but the history map (which has its own Zomo).
 # pose: site/zomo-<pose>.webp. place: CSS custom properties for where Zomo stands on this page.
 # bob: a gentle idle bounce; never on the conflict map, which is about people killed.
+# away: Zomo leaves when the reader scrolls past the first screen (the home page's story).
 GUIDES = {
     "home": {
-        "pose": "present-left", "bob": True, "delay": 2600,
+        "pose": "present-left", "bob": True, "delay": 2600, "away": True,
         "hello": "Sannu! I’m Zomo.",
         "tip": "The globe is replaying every month of the conflict record since 2020. "
                "Scroll down and I’ll take you from space to Nigeria.",
@@ -85,6 +86,7 @@ def guide(current):
         "{{IMG}}": image, "{{PLACE}}": g["place"],
         "{{HELLO}}": html.escape(g["hello"]), "{{TIP}}": html.escape(g["tip"]),
         "{{BOB}}": "true" if g["bob"] else "false",
+        "{{AWAY}}": "true" if g.get("away") else "false",
         "{{DELAY_MS}}": str(g["delay"]), "{{SHOW_MS}}": "9000",
     }
     markup = _part(text, "html", GUIDE_PARTIAL)
