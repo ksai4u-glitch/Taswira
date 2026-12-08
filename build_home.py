@@ -244,11 +244,63 @@ def summarise(mapped, unmapped):
     }
 
 
+def cell_of(event):
+    return (math.floor(event["latitude"] / EVENT_CELL), math.floor(event["longitude"] / EVENT_CELL))
+
+
+def light_cells(mapped):
+    """The cells that have a light, in the order lights() lists them (fewest deaths first)."""
+    totals = {}
+    for e in mapped:
+        totals.setdefault(cell_of(e), [0, 0])
+        totals[cell_of(e)][0] += 1
+        totals[cell_of(e)][1] += e["deaths_best"] or 0
+    # Same order as lights(): sorted() is stable, and both walk the events in the same order.
+    return [key for key, _ in sorted(totals.items(), key=lambda kv: kv[1][1])]
+
+
+def month_index(text, first):
+    return (int(text[:4]) - first[0]) * 12 + int(text[5:7]) - first[1]
+
+
+def replay(mapped, unmapped):
+    """The month-by-month replay on the home page's globe.
+
+    deaths[m] and prelim[m]: people killed in month m across Africa (every event, mapped or not,
+    by the month it started) and whether any of that month's events are preliminary.
+    Month m's flashes on the globe are cell[at[m]:at[m+1]] (an index into the lights) with the
+    deaths in that cell that month in dead[...].
+    """
+    everything = mapped + unmapped
+    first_day = min(e["date_start"] for e in everything)
+    first = (int(first_day[:4]), int(first_day[5:7]))
+    months = max(month_index(e["date_start"], first) for e in everything) + 1
+    deaths, prelim = [0] * months, [0] * months
+    for e in everything:
+        m = month_index(e["date_start"], first)
+        deaths[m] += e["deaths_best"] or 0
+        prelim[m] = 1 if e["preliminary"] else prelim[m]
+    index = {key: i for i, key in enumerate(light_cells(mapped))}
+    flashes = [{} for _ in range(months)]
+    for e in mapped:
+        cell = flashes[month_index(e["date_start"], first)]
+        light = index[cell_of(e)]
+        cell[light] = cell.get(light, 0) + (e["deaths_best"] or 0)
+    at, cells, dead = [0], [], []
+    for month in flashes:
+        for light, d in sorted(month.items()):
+            cells.append(light)
+            dead.append(d)
+        at.append(len(cells))
+    return {"start": f"{first[0]}-{first[1]:02d}", "deaths": deaths, "prelim": prelim,
+            "at": at, "cell": cells, "dead": dead}
+
+
 def lights(mapped):
     """Events summed per cell: [lat*100, lon*100, events, deaths, preliminary events]."""
     cells = {}
     for e in mapped:
-        key = (math.floor(e["latitude"] / EVENT_CELL), math.floor(e["longitude"] / EVENT_CELL))
+        key = cell_of(e)
         cell = cells.setdefault(key, [0, 0, 0, 0.0, 0.0])
         cell[0] += 1
         cell[1] += e["deaths_best"] or 0
@@ -259,6 +311,32 @@ def lights(mapped):
     for count, dead, prelim, lat, lon in sorted(cells.values(), key=lambda c: c[1]):
         out += [round(lat / count * 100), round(lon / count * 100), count, dead, prelim]
     return out
+
+
+# --- The doors' moving previews ----------------------------------------------------------------
+
+HISTORY_CHAPTERS = os.path.join(HERE, "history", "chapters")
+BORDERS_STORY = os.path.join(HERE, "borders", "story.json")
+
+
+def peek_data():
+    """What the three doors play: the history chapters in story order, the borders map's moments
+    and its powers' colours. (The conflict door draws the monthly toll from the replay data.)"""
+    from build_history import CHAPTERS
+    history = []
+    for cid in CHAPTERS:
+        if cid == "key":                     # the map key is a reference page, not a chapter of the story
+            continue
+        with open(os.path.join(HISTORY_CHAPTERS, cid + ".json"), encoding="utf-8") as f:
+            chapter = json.load(f)
+        # "Africa: peoples, cities and kingdoms" -> "Africa"; the period without "· overview, then rewind".
+        history.append({"title": chapter["title"].split(":")[0],
+                        "period": chapter["period"].split(" · ")[0]})
+    with open(BORDERS_STORY, encoding="utf-8") as f:
+        story = json.load(f)
+    moments = [{"when": m["date"][:4], "title": m["title"]} for m in story["moments"]]
+    colours = [story["powers"][code]["colour"] for code in story["european"]]
+    return {"history": history, "borders": {"moments": moments, "colours": colours}}
 
 
 # --- Page ------------------------------------------------------------------------------------
@@ -291,6 +369,7 @@ def build(history_url, conflict_url, map_page=None, borders_url="", base=""):
         "region": region, "regionAfrica": region_flags, "regionBox": REGION_BOX,
         "nigeria": nigeria_dots, "rivers": river_lines(rivers, RIVER_BOX),
         "lights": lights(mapped),
+        "replay": replay(mapped, unmapped),
     }
 
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
@@ -302,6 +381,7 @@ def build(history_url, conflict_url, map_page=None, borders_url="", base=""):
     number = lambda n: f"{n:,}"
     return fill(page, {
         "__GEO_JSON__": to_js(geo),
+        "__PEEK_JSON__": to_js(peek_data()),
         "__EVENTS__": number(stats["events"]),
         "__DEATHS__": number(stats["deaths"]),
         "__NGA_EVENTS__": number(stats["nigeriaEvents"]),
