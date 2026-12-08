@@ -9,12 +9,14 @@ Adding a map later means adding one line to MAPS below: every page's Maps menu p
 the next time it is built. Uses only the Python standard library.
 """
 
+import base64
 import html
 import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTIAL = os.path.join(HERE, "site", "header.html")
+GUIDE_PARTIAL = os.path.join(HERE, "site", "guide.html")
 DOCS = os.path.join(HERE, "docs")
 
 # (key, file, title, one line). A map shows in the menu once its page is live in docs/,
@@ -28,11 +30,67 @@ MAP_KEYS = tuple(key for key, *_ in MAPS)
 PAGES = ("home", "history") + MAP_KEYS
 
 
-def _part(text, name):
+# Zomo, the hare guide, on every page but the history map (which has its own Zomo).
+# pose: site/zomo-<pose>.webp. place: CSS custom properties for where Zomo stands on this page.
+# bob: a gentle idle bounce; never on the conflict map, which is about people killed.
+GUIDES = {
+    "home": {
+        "pose": "present-left", "bob": True, "delay": 2600,
+        "hello": "Sannu! I’m Zomo.",
+        "tip": "The globe is replaying every month of the conflict record since 2020. "
+               "Scroll down and I’ll take you from space to Nigeria.",
+        "place": "--zg-right:28px;--zg-bottom:250px;--zg-bottom-phone:12px",
+    },
+    "conflict": {
+        "pose": "solemn", "bob": False, "delay": 1800,
+        "hello": "This map is about loss.",
+        "tip": "Each glow is a place where people were killed in organised violence. "
+               "Watch the months play, or pick a country and a year in the panel.",
+        "place": "--zg-right:18px;--zg-bottom:34px;--zg-bottom-phone:272px",
+    },
+    "borders": {
+        "pose": "present-left", "bob": True, "delay": 1800,
+        "hello": "Sannu! I’m Zomo.",
+        "tip": "Watch Europe’s claims spread across Africa, then fall away. "
+               "Tap a dot on the timeline to jump to that moment.",
+        "place": "--zg-right:26px;--zg-bottom:104px;--zg-bottom-phone:330px",
+    },
+    "elections": {
+        "pose": "reading", "bob": True, "delay": 1800,
+        "hello": "Who won where?",
+        "tip": "Pick a year, then tap a state to see its votes. "
+               "Colour by party to see where each one was strong.",
+        "place": "--zg-right:26px;--zg-bottom:104px;--zg-bottom-phone:150px",
+    },
+}
+
+
+def _part(text, name, path=PARTIAL):
     match = re.search(rf"<!--part:{name}-->\n(.*?)<!--/part:{name}-->", text, flags=re.S)
     if not match:
-        raise SystemExit(f"{PARTIAL} has no {name} part")
+        raise SystemExit(f"{path} has no {name} part")
     return match.group(1)
+
+
+def guide(current):
+    """Zomo's CSS and HTML for one page, or ("", "") for a page without the shared guide."""
+    if current not in GUIDES:
+        return "", ""
+    g = GUIDES[current]
+    with open(GUIDE_PARTIAL, encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(HERE, "site", f"zomo-{g['pose']}.webp"), "rb") as f:
+        image = "data:image/webp;base64," + base64.b64encode(f.read()).decode("ascii")
+    slots = {
+        "{{IMG}}": image, "{{PLACE}}": g["place"],
+        "{{HELLO}}": html.escape(g["hello"]), "{{TIP}}": html.escape(g["tip"]),
+        "{{BOB}}": "true" if g["bob"] else "false",
+        "{{DELAY_MS}}": str(g["delay"]), "{{SHOW_MS}}": "9000",
+    }
+    markup = _part(text, "html", GUIDE_PARTIAL)
+    for slot, value in slots.items():
+        markup = markup.replace(slot, value)
+    return _part(text, "css", GUIDE_PARTIAL), markup
 
 
 def live_maps():
@@ -81,9 +139,12 @@ def render(current, base="", maps=None, extra="", inflow=False, history_href=Non
     return _part(text, "css"), markup
 
 
-def apply(page, current, **options):
-    """Put the shared header into a page that holds both markers exactly once."""
+def apply(page, current, zomo=True, **options):
+    """Put the shared header (and Zomo, unless zomo=False) into a page that holds both markers exactly once."""
     css, markup = render(current, **options)
+    if zomo:
+        guide_css, guide_markup = guide(current)
+        css, markup = css + guide_css, markup + guide_markup
     for marker in ("<!--site-header-css-->", "<!--site-header-->"):
         if page.count(marker) != 1:
             raise SystemExit(f"the {current} page template must hold {marker} exactly once, "
