@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2308120e' stroke='%23d4b57a' stroke-width='2'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23d4b57a'%3ET%3C/text%3E%3C/svg%3E">
-<!-- Built by build_borders.py from borders/template.html on 2026-11-27. Edit the template, not this file. -->
+<!-- Built by build_borders.py from borders/template.html on 2026-12-08. Edit the template, not this file. -->
 <style>
 :root {
   --space: #050b08; --green: #08120e; --green-2: #12271e; --line: #304b3d;
@@ -33,17 +33,10 @@ button { font: inherit; color: inherit; }
 #globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #globe.dragging { cursor: grabbing; }
 
-header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 14px;
-  padding: 12px 22px; background: linear-gradient(to bottom, rgba(5,11,8,.9), rgba(5,11,8,0)); pointer-events: none; }
-header.top > * { pointer-events: auto; }
-.brand { font: 400 22px var(--serif); color: var(--gold); text-decoration: none; }
 .draft { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); background: var(--gold);
   border-radius: 3px; padding: 2px 7px; font-weight: 700; }
-header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-header.top nav a { color: var(--ivory); text-decoration: none; opacity: .85; }
-header.top nav a:hover { color: var(--gold); opacity: 1; }
 
-.panel { position: fixed; z-index: 2; left: 22px; top: 64px; width: min(400px, calc(100vw - 44px));
+.panel { position: fixed; z-index: 2; left: 22px; top: calc(var(--site-head) + 16px); width: min(400px, calc(100vw - 44px));
   background: rgba(5,11,8,.78); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; backdrop-filter: blur(4px); }
 .kicker { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
 h1 { font: 400 clamp(26px, 3.2vw, 40px)/1.08 var(--serif); margin: 0 0 10px; }
@@ -61,7 +54,7 @@ h1 { font: 400 clamp(26px, 3.2vw, 40px)/1.08 var(--serif); margin: 0 0 10px; }
 .sw { width: 11px; height: 11px; border-radius: 2px; flex: none; border: 1px solid rgba(240,238,226,.35); }
 .legend li.off { opacity: .35; }
 
-.moment { position: fixed; z-index: 2; right: 22px; top: 64px; width: min(360px, calc(100vw - 44px));
+.moment { position: fixed; z-index: 2; right: 22px; top: calc(var(--site-head) + 16px); width: min(360px, calc(100vw - 44px));
   background: rgba(240,238,226,.95); color: var(--green); border-radius: 10px; padding: 14px 16px;
   box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: opacity .4s ease, transform .4s ease; }
 .moment.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
@@ -103,9 +96,7 @@ dialog p, dialog li { color: var(--sage); font-size: 14px; }
 dialog .close { float: right; }
 
 @media (max-width: 760px) {
-  header.top { padding: 10px 16px; }
-  header.top nav { gap: 12px; font-size: 11px; }
-  .panel { left: 16px; right: 16px; top: 52px; width: auto; padding: 10px 12px; }
+  .panel { left: 16px; right: 16px; top: calc(var(--site-head) + 8px); width: auto; padding: 10px 12px; }
   .panel h1, .panel .lede, .panel .kicker { display: none; }
   .date { font-size: 34px; }
   .share b { font-size: 26px; }
@@ -122,20 +113,74 @@ dialog .close { float: right; }
 }
 @media (max-width: 760px) and (max-height: 700px) { .legend { display: none; } }
 </style>
+<style id="site-head-css">
+  :root { --site-head: 48px; }
+  .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 1300; box-sizing: border-box;
+    height: var(--site-head); display: flex; align-items: center; gap: 14px; padding: 0 22px;
+    background: rgba(5, 11, 8, .94); border-bottom: 1px solid rgba(48, 75, 61, .75);
+    color: #f0eee2; font: 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .site-head.inflow { position: relative; }
+  .site-head a { color: #f0eee2; text-decoration: none; }
+  .site-head .sh-brand { font: 400 22px/1 Georgia, "Times New Roman", serif; color: #d4b57a; letter-spacing: .02em; }
+  .site-head .sh-nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .site-head .sh-nav > a, .site-head summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px;
+    border-radius: 6px; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; opacity: .88; cursor: pointer; }
+  .site-head .sh-nav > a:hover, .site-head summary:hover { color: #d4b57a; opacity: 1; }
+  .site-head .sh-nav [aria-current="page"], .site-head summary.sh-on { color: #d4b57a; opacity: 1; box-shadow: inset 0 -2px #d4b57a; }
+  .site-head :focus-visible { outline: 3px solid #d4b57a; outline-offset: 2px; border-radius: 4px; }
+  .site-head details { position: relative; }
+  .site-head summary { list-style: none; }
+  .site-head summary::-webkit-details-marker { display: none; }
+  .site-head summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 8px; border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .site-head details[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+  .site-head .sh-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 250px; margin: 0; padding: 6px;
+    list-style: none; background: #0b1a13; border: 1px solid #304b3d; border-radius: 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+  .site-head .sh-menu a { display: block; padding: 9px 10px; border-radius: 6px; }
+  .site-head .sh-menu a:hover, .site-head .sh-menu a:focus-visible { background: #12271e; }
+  .site-head .sh-menu b { display: block; font: 400 17px/1.2 Georgia, "Times New Roman", serif; }
+  .site-head .sh-menu small { display: block; margin-top: 2px; color: #b5c4b8; font-size: 12px; }
+  .site-head .sh-menu a[aria-current="page"] { box-shadow: inset 2px 0 #d4b57a; }
+  @media (max-width: 720px) {
+    :root { --site-head: 44px; }
+    .site-head { gap: 8px; padding: 0 10px 0 14px; }
+    .site-head .sh-brand { font-size: 20px; }
+    .site-head .sh-nav { gap: 2px; }
+    .site-head .sh-nav > a, .site-head summary { padding: 0 8px; font-size: 11px; letter-spacing: .08em; min-height: 40px; }
+    .site-head .sh-menu { position: fixed; left: 8px; right: 8px; top: calc(var(--site-head) + 4px); min-width: 0; }
+  }
+</style>
 </head>
 <body>
 <canvas id="globe" aria-label="Globe showing Africa's colonial borders on the chosen date" role="img"></canvas>
 
-<header class="top">
-  <a class="brand" href="./">Taswira</a>
-  <span class="draft">Draft</span>
-  <nav aria-label="Site">
-    <a href="./">Home</a>
+<header class="site-head" id="site-head">
+  <a class="sh-brand" href="./">Taswira</a> <span class="draft">Draft</span>
+  <nav class="sh-nav" aria-label="Site">
     <a href="history.html">History</a>
-    <a href="borders.html" aria-current="page">Borders</a>
-    <a href="conflict.html">Conflict<span class="wide"> map</span></a>
+    <details class="sh-maps">
+      <summary class="sh-on">Maps</summary>
+      <ul class="sh-menu">
+        <li><a href="conflict.html"><b>Conflict</b><small>Organised violence across Africa, from UCDP data</small></a></li>
+        <li><a href="borders.html" aria-current="page"><b>Borders</b><small>Who drew Africa&#x27;s borders, 1886 to 1960</small></a></li>
+      </ul>
+    </details>
   </nav>
 </header>
+<script>
+  // The Maps menu closes when you click elsewhere or press Escape.
+  (function () {
+    var menu = document.querySelector("#site-head details");
+    if (!menu) return;
+    document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false; menu.querySelector("summary").focus();
+        e.stopImmediatePropagation(); e.preventDefault();
+      }
+    }, true);
+  })();
+</script>
 
 <section class="panel" aria-live="polite">
   <p class="kicker" id="kicker"></p>
@@ -504,6 +549,22 @@ spreadTicks();
 addEventListener("resize", () => { layout(); spreadTicks(); });
 window.taswiraBorders = { setTime: d => { setPlaying(false); setTime(Date.parse(d + "T00:00:00Z")); }, shares, flyTo, view, play: () => setPlaying(true), state };
 requestAnimationFrame(now => { last = now; step(now); });
+
+// ---------- the opening ----------
+// The map starts playing by itself soon after it is on screen, so a visitor sees Europe's claims
+// spread and then fall away without having to find Play. It waits for a background tab to be shown,
+// and it does not start for a device set to less motion or for a visitor who has already clicked,
+// dragged or pressed a key. Pause (or any year button) stops it as before.
+let touched = false;
+const touch = () => { touched = true; };
+for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, touch, { capture: true, once: true });
+function openingPlay() {
+  if (document.hidden) return;
+  document.removeEventListener("visibilitychange", openingPlay);
+  setTimeout(() => { if (!touched && !lessMotion.matches && !state.playing && state.t === T0) setPlaying(true); }, 1200);
+}
+document.addEventListener("visibilitychange", openingPlay);
+openingPlay();
 </script>
 </body>
 </html>
