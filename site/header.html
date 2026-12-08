@@ -1,0 +1,73 @@
+<!--
+  Taswira's shared site header (one copy for every page).
+  site_header.py fills in the {{...}} slots and puts the two parts into each page:
+  the CSS replaces <!--site-header-css--> in <head>, the header replaces <!--site-header--> in <body>.
+  Add a page to the Maps menu in site_header.py, not here.
+-->
+<!--part:css-->
+<style id="site-head-css">
+  :root { --site-head: 48px; }
+  .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 1300; box-sizing: border-box;
+    height: var(--site-head); display: flex; align-items: center; gap: 14px; padding: 0 22px;
+    background: rgba(5, 11, 8, .94); border-bottom: 1px solid rgba(48, 75, 61, .75);
+    color: #f0eee2; font: 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .site-head.inflow { position: relative; }
+  .site-head a { color: #f0eee2; text-decoration: none; }
+  .site-head .sh-brand { font: 400 22px/1 Georgia, "Times New Roman", serif; color: #d4b57a; letter-spacing: .02em; }
+  .site-head .sh-nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .site-head .sh-nav > a, .site-head summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px;
+    border-radius: 6px; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; opacity: .88; cursor: pointer; }
+  .site-head .sh-nav > a:hover, .site-head summary:hover { color: #d4b57a; opacity: 1; }
+  .site-head .sh-nav [aria-current="page"], .site-head summary.sh-on { color: #d4b57a; opacity: 1; box-shadow: inset 0 -2px #d4b57a; }
+  .site-head :focus-visible { outline: 3px solid #d4b57a; outline-offset: 2px; border-radius: 4px; }
+  .site-head details { position: relative; }
+  .site-head summary { list-style: none; }
+  .site-head summary::-webkit-details-marker { display: none; }
+  .site-head summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 8px; border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .site-head details[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+  .site-head .sh-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 250px; margin: 0; padding: 6px;
+    list-style: none; background: #0b1a13; border: 1px solid #304b3d; border-radius: 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+  .site-head .sh-menu a { display: block; padding: 9px 10px; border-radius: 6px; }
+  .site-head .sh-menu a:hover, .site-head .sh-menu a:focus-visible { background: #12271e; }
+  .site-head .sh-menu b { display: block; font: 400 17px/1.2 Georgia, "Times New Roman", serif; }
+  .site-head .sh-menu small { display: block; margin-top: 2px; color: #b5c4b8; font-size: 12px; }
+  .site-head .sh-menu a[aria-current="page"] { box-shadow: inset 2px 0 #d4b57a; }
+  @media (max-width: 720px) {
+    :root { --site-head: 44px; }
+    .site-head { gap: 8px; padding: 0 10px 0 14px; }
+    .site-head .sh-brand { font-size: 20px; }
+    .site-head .sh-nav { gap: 2px; }
+    .site-head .sh-nav > a, .site-head summary { padding: 0 8px; font-size: 11px; letter-spacing: .08em; min-height: 40px; }
+    .site-head .sh-menu { position: fixed; left: 8px; right: 8px; top: calc(var(--site-head) + 4px); min-width: 0; }
+  }
+</style>
+<!--/part:css-->
+<!--part:html-->
+<{{TAG}} class="site-head{{CLASS}}" id="site-head">
+  <a class="sh-brand" href="{{HOME}}"{{HOME_CURRENT}}>Taswira</a>{{EXTRA}}
+  <nav class="sh-nav" aria-label="Site">
+    <a href="{{HISTORY}}"{{HISTORY_CURRENT}}>History</a>
+    <details class="sh-maps">
+      <summary{{MAPS_ON}}>Maps</summary>
+      <ul class="sh-menu">
+{{MAPS}}
+      </ul>
+    </details>
+  </nav>
+</{{TAG}}>
+<script>
+  // The Maps menu closes when you click elsewhere or press Escape.
+  (function () {
+    var menu = document.querySelector("#site-head details");
+    if (!menu) return;
+    document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false; menu.querySelector("summary").focus();
+        e.stopImmediatePropagation(); e.preventDefault();
+      }
+    }, true);
+  })();
+</script>
+<!--/part:html-->

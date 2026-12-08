@@ -17,6 +17,7 @@ import os
 import re
 
 from elections import results
+import site_header
 from vendor import inline_vendor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,6 +89,10 @@ def load_all():
     return story, load(STATES_MAP)
 
 
+# The Draft badge beside the header's brand; the <!--draft--> marks drop it from the live page.
+DRAFT_BADGE = ' <!--draft--><span class="draft">Draft</span><!--/draft-->'
+
+
 def build(output=OUTPUT, built=None, publish=False):
     out = os.path.abspath(output)
     in_docs = os.path.commonpath([out, os.path.join(HERE, "docs")]) == os.path.join(HERE, "docs")
@@ -112,6 +117,7 @@ def build(output=OUTPUT, built=None, publish=False):
         raise SystemExit("template must hold __DATA__ exactly once")
     built = built or datetime.date.today().isoformat()
     page = page.replace("__DATA__", blob).replace("__BUILT__", built)
+    page = site_header.apply(page, "elections", extra=DRAFT_BADGE)
     page = page.replace("__TITLE_DRAFT__", "" if publish else " (draft)")
     # <!--draft-->...<!--/draft--> holds what only the preview shows: the badge and the noindex tag.
     page = re.sub(r"<!--draft-->(.*?)<!--/draft-->", "" if publish else r"\1", page, flags=re.S)

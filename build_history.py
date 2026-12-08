@@ -39,6 +39,7 @@ import re
 import sys
 from datetime import date
 from calendar import isleap
+import site_header
 from vendor import inline_vendor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1321,6 +1322,9 @@ def build():
     page = (template.replace("{{DATA}}", data_json)
                     .replace("{{TRANSCRIPT}}", transcript(chapters, sources, states, emblems))
                     .replace("{{BUILT}}", data["built"]))
+    # The shared site header sits in the page's own <header>, above the chapter buttons,
+    # so cinema and video modes hide it with the rest of the header.
+    page = site_header.apply(page, "history", inflow=True)
     page = inline_vendor(page)   # Leaflet and d3 inside the page, not from unpkg.com
 
     # The page must say it is an unreviewed draft and credit the boundary and background data
